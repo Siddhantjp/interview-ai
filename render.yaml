@@ -1,0 +1,86 @@
+# Render Blueprint: the whole app on Render's free plan (portfolio/demo).
+#
+#   interviewai        one web service: the API, the website (frontend/dist) and the background worker, one origin
+#   interviewai-queue  Redis-compatible key value store for the job queue (BullMQ)
+#
+# Outside Render: PostgreSQL on Neon (TLS) and Neo4j Aura Free. Their settings, and the Groq and Gemini keys, are
+# marked `sync: false`: Render asks for them when the Blueprint is created; they never live in this repository.
+#
+# Free plan limits: the web service sleeps after 15 minutes without traffic (about a minute to wake), has 512 MB of
+# memory and a temporary disk (uploads are processed straight away, so that is enough), and the key value store is
+# not persistent (a restart drops queued jobs only).
+
+services:
+  - type: web
+    name: interviewai
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: >-
+      cd frontend && npm ci --include=dev && VITE_API_BASE_URL=/api npm run build &&
+      cd ../backend && npm ci --omit=dev && npm run runtime:python
+    # Migrations are idempotent; they also keep the skill catalogue seeded.
+    startCommand: cd backend && npm run migrate && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: FRONTEND_DIR
+        value: ../frontend/dist
+      - key: QUEUE_MODE
+        value: redis
+      - key: WORKER_IN_PROCESS
+        value: 'true'
+      - key: WORKER_CONCURRENCY
+        value: '2'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: interviewai-queue
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_PEPPER
+        generateValue: true
+      # The public address of this service, e.g. https://interviewai.onrender.com (both values the same).
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      # Neon: from the connection details (host like ep-xxx.ap-southeast-1.aws.neon.tech, database neondb).
+      - key: POSTGRES_SSL
+        value: 'true'
+      - key: POSTGRES_PORT
+        value: '5432'
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      # Neo4j Aura: from the credentials file Aura offers when the instance is created.
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USER
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: keyvalue
+    name: interviewai-queue
+    plan: free
+    region: singapore
+    maxmemoryPolicy: noeviction # BullMQ requires it
+    ipAllowList: [] # reachable only from services in this account

@@ -100,6 +100,30 @@ app.use('/api/shares', shareRoutes.owner);
 app.use('/api/graph', graphRouter);
 app.use('/api/gap-analysis', gapAnalysisRouter);
 
+// ── The website (optional) ──────────────────────────────────────────────────
+// With FRONTEND_DIR set (a built frontend/dist), the API also serves the app, so both share one origin and the
+// SameSite=Strict refresh cookie works. Hashed assets are cached for a year; every other non-API path gets
+// index.html (client-side routing), never cached.
+if (config.frontendDir) {
+  const path = require('path');
+  const dir = path.resolve(config.frontendDir);
+  const indexHtml = path.join(dir, 'index.html');
+  app.use(
+    express.static(dir, {
+      index: false,
+      setHeaders(res, file) {
+        res.setHeader('Cache-Control', file.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    })
+  );
+  app.get(/^(?!\/api(?:\/|$)).*/, (req, res, next) => {
+    // Only page routes get the app. A missing file (e.g. an old hashed chunk after a deploy) must stay a 404.
+    if (req.path.startsWith('/assets/') || path.extname(req.path) || !req.accepts('html')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(indexHtml, (err) => err && next(err));
+  });
+}
+
 // ── 404 catch-all ────────────────────────────────────────────────────────────
 app.use((_req, _res, next) => next(notFound('Route not found')));
 

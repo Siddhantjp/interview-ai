@@ -26,6 +26,10 @@ async function start() {
 
   if (config.queue.mode === 'inline') {
     logger.warn('[Server] QUEUE_MODE=inline — background jobs run inside the API process (dev only).');
+  } else if (config.queue.inProcessWorker) {
+    // One small host (e.g. a free web service with no separate worker): the API also consumes the Redis queue.
+    require('./lib/queue').startWorker({ concurrency: config.queue.concurrency });
+    logger.info({ concurrency: config.queue.concurrency }, '[Server] background worker running in this process');
   }
 
   // Add or refresh the hand-written coding problems (each is run against its own tests before it is served).

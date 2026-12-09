@@ -13,10 +13,10 @@ const config = require('../src/config/env');
 async function main() {
   const { runner } = await import('node-pg-migrate');
   const direction = process.argv[2] === 'down' ? 'down' : 'up';
-  const { host, port, user, password, database } = config.postgres;
+  const { host, port, user, password, database, ssl } = config.postgres;
 
   const base = {
-    databaseUrl: { host, port, user, password, database },
+    databaseUrl: { host, port, user, password, database, ssl },
     dir: path.resolve(__dirname, '../migrations'),
     migrationsTable: 'pgmigrations',
     // Migrations are plain SQL with "-- Up Migration" / "-- Down Migration" markers.

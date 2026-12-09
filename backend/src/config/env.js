@@ -27,6 +27,8 @@ const schema = z.object({
   POSTGRES_USER: z.string().min(1),
   POSTGRES_PASSWORD: z.string().min(1),
   POSTGRES_DB: z.string().min(1),
+  // Hosted databases (e.g. Neon) require TLS; the certificate is verified.
+  POSTGRES_SSL: bool.default(false),
 
   NEO4J_URI: z.string().min(1),
   NEO4J_USER: z.string().min(1),
@@ -71,6 +73,12 @@ const schema = z.object({
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: bool.default(true),
+
+  // A built frontend (frontend/dist) to serve from this process, so app and API share one origin.
+  FRONTEND_DIR: z.string().optional(),
+  // Run the background-job worker inside the API process (one small host; QUEUE_MODE=redis).
+  WORKER_IN_PROCESS: bool.default(false),
+  WORKER_CONCURRENCY: z.coerce.number().int().positive().default(2),
 
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('InterviewAI <no-reply@interviewai.local>'),
@@ -120,6 +128,7 @@ const config = {
     user: env.POSTGRES_USER,
     password: env.POSTGRES_PASSWORD,
     database: env.POSTGRES_DB,
+    ssl: env.POSTGRES_SSL ? { rejectUnauthorized: true } : undefined,
   },
 
   neo4j: {
@@ -130,7 +139,8 @@ const config = {
 
   redis: { url: env.REDIS_URL },
   rls: { unscoped: env.RLS_UNSCOPED },
-  queue: { mode: env.QUEUE_MODE || (isProd ? 'redis' : 'inline') },
+  queue: { mode: env.QUEUE_MODE || (isProd ? 'redis' : 'inline'), inProcessWorker: env.WORKER_IN_PROCESS, concurrency: env.WORKER_CONCURRENCY },
+  frontendDir: env.FRONTEND_DIR || null,
 
   groq: {
     apiKey: env.GROQ_API_KEY,

@@ -10,6 +10,7 @@ const pool = new Pool({
   user: config.postgres.user,
   password: config.postgres.password,
   database: config.postgres.database,
+  ssl: config.postgres.ssl,
   // Sensible pool defaults
   max: 10,
   idleTimeoutMillis: 30000,
