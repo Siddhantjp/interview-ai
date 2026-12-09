@@ -13,6 +13,14 @@ const PORT = Number(process.env.PORT || 3200);
 
 const server = await startEmbeddedPg();
 Object.assign(process.env, server.env, {
+  // Self-contained: never depend on (or use) a developer's .env. Neo4j is stubbed below, so these only satisfy
+  // config validation; the JWT values are throwaway test secrets.
+  NEO4J_URI: 'neo4j://127.0.0.1:7687',
+  NEO4J_USER: 'neo4j',
+  NEO4J_PASSWORD: 'e2e-not-used',
+  QUEUE_MODE: 'inline',
+  JWT_ACCESS_SECRET: 'e2e-access-secret-e2e-access-secret-1234',
+  JWT_REFRESH_PEPPER: 'e2e-refresh-pepper-e2e-refresh-pepper-1234',
   NODE_ENV: 'test',
   RLS_UNSCOPED: 'deny',
   CORS_ORIGINS: process.env.E2E_ORIGIN || 'http://localhost:5273',

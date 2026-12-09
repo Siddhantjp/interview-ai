@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react';
 import { ArrowUpRight, Lock } from 'lucide-react';
@@ -250,17 +250,22 @@ export default function ModeSelect() {
     return [...assessments, ...EXTRA.map((x) => ({ ...x, title: x.label }))];
   }, [modes, review, due, missingJd, recommendedId]);
 
-  // Power users: number keys start a mode.
+  // Power users: number keys start a mode. The listener reads the cards through a ref updated in the same commit
+  // that renders them, so a key pressed the moment the list appears is never handled against a stale (empty) list.
+  const cardsRef = useRef(cards);
+  useLayoutEffect(() => {
+    cardsRef.current = cards;
+  }, [cards]);
   useEffect(() => {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target?.tagName || '') || e.target?.isContentEditable) return;
       const n = Number(e.key);
-      const card = Number.isInteger(n) && n >= 1 ? cards[n - 1] : null;
+      const card = Number.isInteger(n) && n >= 1 ? cardsRef.current[n - 1] : null;
       if (card && !card.disabled) navigate(card.to);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cards, navigate]);
+  }, [navigate]);
 
   const split = cards.length - EXTRA.length;
   const hoveredCard = hovered ? cards[hovered - 1] : null;

@@ -1,5 +1,4 @@
 # Continuous integration: lint and test the backend and the frontend on every push and pull request.
-# (This file has not been run on GitHub yet: the project was not in a repository when it was written.)
 name: CI
 
 on:
