@@ -762,4 +762,6 @@ You asked for every kind of testing across every module, button and feature. Res
 
 **Not run:** the live model quality evaluation (it spends Groq quota), Firefox and WebKit (need browser downloads), the load test.
 
-**Gap found:** deleting your account works through the API but has no button in the app.
+**Gap found, then closed (2026-12-09):** deleting your account worked through the API but had no button. There is now an **Account** page (`/account`, reached from the header avatar, the phone menu and the command palette) with your profile, **Download my data** (the JSON export) and **Delete your account**, which needs your password and the word DELETE. A wrong password deletes nothing and keeps you signed in; after deletion you land on sign-in with a one-time notice. Covered by `e2e/account.spec.js` (3 tests, including an axe audit of the open delete form), the button crawler and the accessibility and phone audits. Browser end-to-end total is now 61.
+
+**Git:** the project became a git repository on 2026-12-09 (branch `main`) so it can be pushed to GitHub.
