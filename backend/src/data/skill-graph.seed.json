@@ -1,0 +1,27 @@
+{
+  "_comment": "Ontology edges between canonical skills (lowercase names from skills.seed.json). [a, b] means a is a PREREQUISITE_OF b: a should be understood before b.",
+  "prerequisites": [
+    ["javascript", "typescript"], ["javascript", "react"], ["javascript", "node.js"], ["javascript", "vue.js"],
+    ["javascript", "angular"], ["javascript", "jquery"], ["html", "css"], ["css", "tailwind css"],
+    ["react", "next.js"], ["react", "redux"], ["react", "react native"],
+    ["typescript", "nestjs"], ["node.js", "express"], ["node.js", "nestjs"],
+    ["python", "django"], ["python", "flask"], ["python", "fastapi"], ["python", "pandas"], ["python", "numpy"],
+    ["numpy", "pandas"], ["python", "scikit-learn"], ["pandas", "scikit-learn"],
+    ["sql", "postgresql"], ["sql", "mysql"], ["sql", "sql server"], ["sql", "database design"],
+    ["java", "spring boot"], ["java", "spring framework"], ["spring framework", "spring boot"],
+    ["c", "c++"], ["c#", ".net"], [".net", "asp.net"],
+    ["ruby", "ruby on rails"], ["php", "laravel"], ["kotlin", "android"], ["swift", "ios"], ["dart", "flutter"],
+    ["rest apis", "microservices"], ["rest apis", "graphql"], ["rest apis", "grpc"], ["spring boot", "microservices"],
+    ["linux", "bash"], ["linux", "docker"], ["docker", "kubernetes"], ["kubernetes", "helm"],
+    ["git", "ci/cd"], ["docker", "ci/cd"], ["ci/cd", "github actions"], ["ci/cd", "jenkins"],
+    ["aws", "aws lambda"], ["aws", "amazon s3"], ["aws", "amazon ec2"], ["aws", "cloudformation"],
+    ["data structures", "algorithms"], ["algorithms", "system design"], ["database design", "system design"],
+    ["networking", "system design"], ["security", "api security"], ["rest apis", "api security"], ["object-oriented programming", "design patterns"],
+    ["unit testing", "test-driven development"],
+    ["python", "machine learning"], ["machine learning", "deep learning"], ["deep learning", "tensorflow"],
+    ["deep learning", "pytorch"], ["deep learning", "natural language processing"],
+    ["natural language processing", "large language models"], ["large language models", "retrieval-augmented generation"],
+    ["large language models", "prompt engineering"], ["large language models", "langchain"],
+    ["sql", "data engineering"], ["python", "data analysis"]
+  ]
+}

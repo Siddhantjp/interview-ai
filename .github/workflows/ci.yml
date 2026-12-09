@@ -1,0 +1,125 @@
+# Continuous integration: lint and test the backend and the frontend on every push and pull request.
+# (This file has not been run on GitHub yet: the project was not in a repository when it was written.)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      llm_evaluation:
+        description: 'Also run the live-model evaluation (spends a little Groq quota; needs the GROQ_API_KEY secret)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # The integration tests start a throwaway real PostgreSQL (embedded binaries), so no service container is needed.
+      # Neo4j, the language model, Gemini and e-mail are stubbed. Python-runtime tests are skipped unless it is installed.
+      - run: npm test
+        env:
+          NODE_ENV: test
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Real-browser tests: a real Chromium drives the real frontend against a self-contained backend (throwaway PostgreSQL,
+  # real SQL and Python sandboxes; Neo4j and the language model stubbed). Includes axe colour-contrast and phone layout.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - run: npm run runtime:python
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: frontend/test-results
+
+  # Manual only: judges the grader, interview evaluator, panel personas, design reviewer and problem writer on fixed
+  # test sets against the live model, and fails if any metric drops below its threshold.
+  llm-evaluation:
+    if: github.event_name == 'workflow_dispatch' && inputs.llm_evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: backend
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci
+      POSTGRES_DB: ci
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run migrate
+      - run: npm run eval:llm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: llm-evaluation-report
+          path: backend/evals/results/

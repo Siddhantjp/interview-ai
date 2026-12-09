@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   "The Instrument", second edition — global layer. Tokens live in tailwind.config.js; the why is in
+   docs/DESIGN.md. Three voices: Clash Display states, Satoshi operates, Martian Mono measures.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ink: #0f0f0d;
+  --ink-2: #181816;
+  --line: rgba(246, 243, 236, 0.08);
+  --line-strong: rgba(246, 243, 236, 0.16);
+  --bone: #f6f3ec;
+  --volt: #bfce63;
+  --ember: #e27d5b;
+  --paper: #f3f0e8;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  font-family: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--ink);
+  color: #e2dfd6;
+  overflow-x: hidden;
+}
+
+/* Film grain: removes the flat "digital" look of large dark fields. Decorative, never interactive. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--volt);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--volt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Numbers are measurements: they never jitter as they change. */
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3935 transparent;
+}
+
+@layer components {
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  .display-xl {
+    @apply font-display font-semibold text-white;
+    font-size: clamp(3rem, 8.4vw, 9.25rem);
+    line-height: 0.9;
+    letter-spacing: -0.032em;
+    overflow-wrap: break-word;
+  }
+  .display-lg {
+    @apply font-display font-semibold text-white;
+    font-size: clamp(2.5rem, 5.6vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+  .display-md {
+    @apply font-display font-medium text-white;
+    font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: -0.022em;
+  }
+  .display-sm {
+    @apply font-display font-medium text-white;
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Mono, spaced, quiet: the label voice of a measuring instrument. */
+  .label,
+  .eyebrow {
+    @apply font-mono text-[10.5px] uppercase tracking-eyebrow text-ink-400;
+  }
+
+  /* Outlined display type: the echo behind a statement. */
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(246, 243, 236, 0.22);
+  }
+
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  .panel {
+    @apply rounded-[22px] border border-white/[0.07] bg-white/[0.025];
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  /* Hatching = uncertainty. Used wherever the graph is not yet sure, instead of a fake solid value. */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 6px);
+  }
+
+  /* A panel lit by the pointer (the position comes from useSpotlight). */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+    background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(191, 206, 99, 0.05), transparent 60%);
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* ── Controls ─────────────────────────────────────────────────────────── */
+  /* Every button fills from the exact point the pointer entered (--bx/--by, set by the shell). */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-medium transition-[transform,color,box-shadow,border-color] duration-300 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+    isolation: isolate;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    left: var(--bx, 50%);
+    top: var(--by, 50%);
+    width: calc(250% + 48px);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 500ms var(--ease-out);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .btn:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .btn-primary {
+    @apply btn bg-volt-400 text-ink-950;
+  }
+  .btn-primary::before {
+    background: #d7e290;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 text-ink-100;
+  }
+  .btn-ghost::before {
+    background: rgba(246, 243, 236, 0.07);
+  }
+  .btn-ghost:hover {
+    @apply border-white/25 text-white;
+  }
+
+  /* An underline that draws in from the left. */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 400ms var(--ease-out);
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[15px] text-white placeholder-ink-500 transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:border-white/20 focus:border-volt-400/70 focus:bg-white/[0.05] focus:shadow-[0_0_0_4px_rgba(191,206,99,0.12)] focus:outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[12.5px] text-ink-200;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/15 bg-white/5 px-1 font-mono text-[9.5px] text-ink-300;
+  }
+
+  /* The reading surface: reports and guides are documents, so they are printed on paper. */
+  .paper {
+    background: var(--paper);
+    color: #141413;
+    color-scheme: light;
+  }
+}
+
+/* Solid signal-colour fills always carry dark text, whatever the page asked for (white on volt is unreadable). */
+.bg-indigo-400.text-white, .bg-indigo-500.text-white, .bg-indigo-600.text-white, .bg-indigo-700.text-white,
+.bg-emerald-400.text-white, .bg-emerald-500.text-white, .bg-emerald-600.text-white, .bg-emerald-700.text-white,
+.bg-green-500.text-white, .bg-green-600.text-white, .bg-brand-600.text-white, .bg-brand-500.text-white,
+.bg-violet-600.text-white, .bg-violet-700.text-white {
+  color: var(--ink);
+}
+
+/* Motion is information, never a requirement: honour the OS setting everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}

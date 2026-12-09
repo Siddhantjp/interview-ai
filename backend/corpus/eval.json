@@ -1,0 +1,305 @@
+{
+  "_comment": "Golden retrieval set. Each case: a natural-language query, the skills it is filtered to, and the document URL(s) that should be retrieved. Run after ingesting the corpus: npm run corpus:eval. Extend it whenever you add sources.",
+  "k": 5,
+  "cases": [
+    {
+      "query": "How do I clean up an Effect so a subscription is not leaked when the component unmounts",
+      "skills": [
+        "react"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/reactjs/react.dev/main/src/content/reference/react/useEffect.md",
+        "https://raw.githubusercontent.com/reactjs/react.dev/main/src/content/learn/synchronizing-with-effects.md"
+      ]
+    },
+    {
+      "query": "When should I derive a value during rendering instead of using an Effect",
+      "skills": [
+        "react"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/reactjs/react.dev/main/src/content/learn/you-might-not-need-an-effect.md"
+      ]
+    },
+    {
+      "query": "Why does a Pod get replaced instead of rescheduled when its node fails",
+      "skills": [
+        "kubernetes"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/workloads/pods/_index.md"
+      ]
+    },
+    {
+      "query": "How does a Service expose a set of Pods and load balance traffic",
+      "skills": [
+        "kubernetes"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/services-networking/service.md"
+      ]
+    },
+    {
+      "query": "What is the difference between a volume and a bind mount for persisting container data",
+      "skills": [
+        "docker"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/docker/docs/main/content/manuals/engine/storage/volumes.md"
+      ]
+    },
+    {
+      "query": "How does the Node.js EventEmitter handle the error event and listeners",
+      "skills": [
+        "node.js"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/nodejs/node/main/doc/api/events.md"
+      ]
+    },
+    {
+      "query": "Backpressure when writing to a writable stream faster than it can drain",
+      "skills": [
+        "node.js"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/nodejs/node/main/doc/api/stream.md"
+      ]
+    },
+    {
+      "query": "When to use async def versus def for path operation functions",
+      "skills": [
+        "fastapi"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/async.md"
+      ]
+    },
+    {
+      "query": "How does narrowing work with typeof guards and discriminated unions",
+      "skills": [
+        "typescript"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/handbook-v2/Narrowing.md"
+      ]
+    },
+    {
+      "query": "Which index type supports range queries and equality on sortable data",
+      "skills": [
+        "postgresql"
+      ],
+      "expect": [
+        "https://www.postgresql.org/docs/current/indexes-types.html"
+      ]
+    },
+    {
+      "query": "What anomalies does the repeatable read isolation level prevent",
+      "skills": [
+        "postgresql"
+      ],
+      "expect": [
+        "https://www.postgresql.org/docs/current/transaction-iso.html"
+      ]
+    },
+    {
+      "query": "How do awaitables and tasks run coroutines concurrently in asyncio",
+      "skills": [
+        "python"
+      ],
+      "expect": [
+        "https://docs.python.org/3/library/asyncio-task.html"
+      ]
+    },
+    {
+      "query": "What are the rules of ownership in Rust and what happens when a value goes out of scope",
+      "skills": [
+        "rust"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/rust-lang/book/main/src/ch04-01-what-is-ownership.md"
+      ]
+    },
+    {
+      "query": "How do I share state between threads safely using a mutex in Rust",
+      "skills": [
+        "rust",
+        "concurrency"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/rust-lang/book/main/src/ch16-03-shared-state.md"
+      ]
+    },
+    {
+      "query": "What is the difference between a mutex, a semaphore and a condition variable",
+      "skills": [
+        "concurrency"
+      ],
+      "expect": [
+        "corpus://authored/concurrency-fundamentals.md"
+      ]
+    },
+    {
+      "query": "How does write-ahead logging let readers and writers work at the same time in SQLite",
+      "skills": [
+        "sqlite"
+      ],
+      "expect": [
+        "https://www.sqlite.org/wal.html"
+      ]
+    },
+    {
+      "query": "Why do public OAuth clients need PKCE and what attack does it stop",
+      "skills": [
+        "oauth"
+      ],
+      "expect": [
+        "https://www.rfc-editor.org/rfc/rfc7636.txt",
+        "corpus://authored/api-design-and-security.md"
+      ]
+    },
+    {
+      "query": "How should I structure a story for a behavioural interview question",
+      "skills": [
+        "communication",
+        "teamwork"
+      ],
+      "expect": [
+        "corpus://authored/behavioural-interviews.md"
+      ]
+    },
+    {
+      "query": "Design a service that stores text snippets and gives out short links",
+      "skills": [
+        "system design"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/donnemartin/system-design-primer/master/solutions/system_design/pastebin/README.md",
+        "corpus://authored/system-design-approach.md"
+      ]
+    },
+    {
+      "query": "What do init containers do and how do they differ from regular containers in a pod",
+      "skills": [
+        "kubernetes"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/workloads/pods/init-containers.md"
+      ]
+    },
+    {
+      "query": "How do I cancel a pipeline of goroutines using a done channel",
+      "skills": [
+        "go",
+        "concurrency"
+      ],
+      "expect": [
+        "https://go.dev/blog/pipelines"
+      ]
+    },
+    {
+      "query": "How do computed properties cache their results in Vue",
+      "skills": [
+        "vue.js"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/essentials/computed.md"
+      ]
+    },
+    {
+      "query": "What is the difference between a counter, a gauge and a histogram metric",
+      "skills": [
+        "prometheus"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/prometheus/docs/main/docs/concepts/metric_types.md"
+      ]
+    },
+    {
+      "query": "How does a linked list work and what is the cost of insertion and lookup",
+      "skills": [
+        "data structures"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/trekhleb/javascript-algorithms/master/src/data-structures/linked-list/README.md"
+      ]
+    },
+    {
+      "query": "What is a bloom filter and what are its false positive properties",
+      "skills": [
+        "data structures"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/trekhleb/javascript-algorithms/master/src/data-structures/bloom-filter/README.md"
+      ]
+    },
+    {
+      "query": "How does gRPC support streaming between client and server",
+      "skills": [
+        "grpc"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/grpc/grpc.io/main/content/en/docs/what-is-grpc/core-concepts.md",
+        "https://raw.githubusercontent.com/grpc/grpc.io/main/content/en/docs/what-is-grpc/core-concepts.md"
+      ]
+    },
+    {
+      "query": "When should I use server components versus client components in Next.js",
+      "skills": [
+        "next.js"
+      ],
+      "expect": [
+        "https://raw.githubusercontent.com/vercel/next.js/canary/docs/01-app/01-getting-started/05-server-and-client-components.mdx"
+      ]
+    },
+    {
+      "query": "How do I recognise and reduce overfitting in a machine learning model",
+      "skills": [
+        "machine learning"
+      ],
+      "expect": [
+        "corpus://authored/machine-learning-fundamentals.md"
+      ]
+    },
+    {
+      "query": "How does hybrid search combine keyword and embedding retrieval",
+      "skills": [
+        "retrieval-augmented generation"
+      ],
+      "expect": [
+        "corpus://authored/llm-and-rag-fundamentals.md"
+      ]
+    },
+    {
+      "query": "What does the HTTP specification say about idempotent methods",
+      "skills": [
+        "rest apis"
+      ],
+      "expect": [
+        "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "corpus://authored/api-design-and-security.md"
+      ]
+    },
+    {
+      "query": "How do I mark a JWT as invalid and what should I verify when validating one",
+      "skills": [
+        "jwt"
+      ],
+      "expect": [
+        "https://www.rfc-editor.org/rfc/rfc8725.txt",
+        "https://www.rfc-editor.org/rfc/rfc7519.txt",
+        "corpus://authored/api-design-and-security.md"
+      ]
+    },
+    {
+      "query": "How should I plan scope and estimates when a deadline is at risk",
+      "skills": [
+        "project management",
+        "time management"
+      ],
+      "expect": [
+        "corpus://authored/planning-and-prioritisation.md"
+      ]
+    }
+  ]
+}
